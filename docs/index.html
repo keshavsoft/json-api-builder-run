@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>json-api-builder-run | Step-by-Step Builder Runner</title>
+  <style>
+    :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0f52ba; --wash:#f8fafc; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--wash); }
+    header { padding:14px max(24px,calc((100% - 960px)/2)); background:#fff; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+    .brand { font-weight:800; color:var(--accent); text-decoration:none; }
+    nav { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    main { max-width:900px; margin:36px auto; padding:0 24px 64px; }
+    h1 { font-size:clamp(26px,4vw,38px); line-height:1.15; margin:0 0 10px; }
+    h2 { font-size:21px; margin:32px 0 10px; }
+    p { color:#334155; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:18px 0; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .card h3 { margin:0 0 6px; font-size:15.5px; color:var(--accent); }
+    .card p { margin:0; font-size:13.5px; color:var(--muted); }
+    pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font-size:13.5px; }
+    code { background:#e2e8f0; padding:2px 5px; border-radius:4px; font-size:0.9em; }
+    pre code { background:none; padding:0; color:inherit; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); margin:16px 0; font-size:14px; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+    th { background:#f1f5f9; }
+    footer { max-width:900px; margin:0 auto; padding:18px 24px 40px; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./index.html">json-api-builder-run</a>
+    <nav>
+      <a href="https://www.npmjs.com/package/json-api-builder-run" target="_blank" rel="noopener noreferrer">npm ↗</a>
+      <a href="https://github.com/keshavsoft/json-api-builder-run" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://keshavsoft.github.io/json-api-builder-input/" target="_blank" rel="noopener noreferrer">input ↗</a>
+      <a href="https://keshavsoft.github.io/js-hook-file/" target="_blank" rel="noopener noreferrer">js-hook-file ↗</a>
+    </nav>
+  </header>
+  <main>
+    <h1>One command to run every step in order.</h1>
+    <p>Zero dependencies, zero commands to memorize. Edit <code>src/v1/steps.json</code> to control the exact sequence.</p>
+    <pre><code>npx json-api-builder-run --target my-api
+npx json-api-builder-run --target my-api --pause
+npx json-api-builder-run --dry-run</code></pre>
+    <h2>Configured steps</h2>
+    <table>
+      <thead><tr><th>#</th><th>ID</th><th>Command</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>init</code></td><td><code>npx --yes json-api-builder-init</code></td></tr>
+        <tr><td>2</td><td><code>crud</code></td><td><code>npx --yes json-api-builder-templates-app-crud</code></td></tr>
+        <tr><td>3</td><td><code>hook-read</code></td><td><code>npx --yes js-hook-file read app</code></td></tr>
+        <tr><td>4</td><td><code>hook-create-redirect</code></td><td><code>npx --yes js-hook-file createAndRedirect app</code></td></tr>
+        <tr><td>5</td><td><code>public</code></td><td><code>npx --yes json-api-builder-templates-public</code></td></tr>
+        <tr><td>6</td><td><code>install</code></td><td><code>npm install</code></td></tr>
+      </tbody>
+    </table>
+    <h2>3-stage architecture (<code>src/v1/</code>)</h2>
+    <div class="grid">
+      <div class="card"><h3>1. loadSteps</h3><p>Reads <code>steps.json</code> and applies <code>--from</code> / <code>--only</code> filters.</p></div>
+      <div class="card"><h3>2. runStep</h3><p>Runs each command via <code>spawnSync</code> inside <code>cwd</code>, stopping on failure.</p></div>
+      <div class="card"><h3>3. pausePrompt</h3><p>Waits for Enter between steps when <code>--pause</code> is enabled on a TTY.</p></div>
+    </div>
+  </main>
+  <footer>MIT © KeshavSoft · <a href="https://www.npmjs.com/package/json-api-builder-run" target="_blank" rel="noopener noreferrer">npm</a> · <a href="https://github.com/keshavsoft/json-api-builder-run" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+</body>
+</html>

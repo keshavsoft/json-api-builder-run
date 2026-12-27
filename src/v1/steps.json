@@ -1,0 +1,38 @@
+[
+  {
+    "id": "init",
+    "label": "Initialize backend boilerplate (no public/)",
+    "command": "npx",
+    "args": ["--yes", "json-api-builder-init"]
+  },
+  {
+    "id": "crud",
+    "label": "Place CRUD handler templates",
+    "command": "npx",
+    "args": ["--yes", "json-api-builder-templates-app-crud"]
+  },
+  {
+    "id": "hook-read",
+    "label": "Hook read -> app.js",
+    "command": "npx",
+    "args": ["--yes", "js-hook-file", "read", "app"]
+  },
+  {
+    "id": "hook-create-redirect",
+    "label": "Hook createAndRedirect -> app.js",
+    "command": "npx",
+    "args": ["--yes", "js-hook-file", "createAndRedirect", "app"]
+  },
+  {
+    "id": "public",
+    "label": "Generate public/ UI from JSON specs",
+    "command": "npx",
+    "args": ["--yes", "json-api-builder-templates-public"]
+  },
+  {
+    "id": "install",
+    "label": "Install runtime dependencies",
+    "command": "npm",
+    "args": ["install"]
+  }
+]

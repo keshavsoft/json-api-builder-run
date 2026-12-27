@@ -1,0 +1,44 @@
+{
+  "name": "json-api-builder-run",
+  "version": "1.0.0",
+  "description": "Step-by-step npx runner that scaffolds, places templates, hooks routes, builds public/ UI, and installs dependencies from a declarative steps.json.",
+  "type": "module",
+  "bin": {
+    "json-api-builder-run": "./bin/cli.js"
+  },
+  "main": "./src/index.js",
+  "files": [
+    "bin",
+    "src",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node ./bin/cli.js",
+    "list": "node ./bin/cli.js list",
+    "dry-run": "node ./bin/cli.js --dry-run",
+    "check": "node --check bin/cli.js && node --check src/index.js && node --check src/v1/index.js && node --check src/v1/loadSteps/index.js && node --check src/v1/runStep/index.js && node --check src/v1/pausePrompt/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "author": "KeshavSoft",
+  "homepage": "https://keshavsoft.github.io/json-api-builder-run/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keshavsoft/json-api-builder-run.git"
+  },
+  "bugs": {
+    "url": "https://github.com/keshavsoft/json-api-builder-run/issues"
+  },
+  "keywords": [
+    "json-api-builder",
+    "scaffold",
+    "cli",
+    "runner",
+    "npx",
+    "keshavsoft"
+  ],
+  "dependencies": {}
+}
