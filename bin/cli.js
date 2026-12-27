@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
 import { runPipeline, loadSteps } from "../src/index.js";
 
 const rawArgs = process.argv.slice(2);
@@ -41,6 +43,17 @@ if (isHelp || isList) {
         const cmd = [step.command, ...(step.args ?? [])].join(" ");
         console.log(`  ${i + 1}. ${step.id.padEnd(width)}  ${cmd}`);
     });
+    console.log("");
+    console.log("Optional schema.json (zero flags):");
+    console.log("  Place ./schema.json in the target folder before running:");
+    console.log("    [");
+    console.log('      { "columnName": "date", "label": "Date", "type": "date", "width": "140px", "required": true },');
+    console.log('      { "columnName": "patientName", "label": "Patient Name", "type": "text", "width": "260px", "required": true }');
+    console.log("    ]");
+    console.log('  Required per entry: non-empty "columnName" string.');
+    console.log("  If present -> step 5 (public) copies it to public/show/columns.json and builds");
+    console.log('                static table.simple headers + empty <tbody id="table-body-id">.');
+    console.log("  If absent  -> falls back to default columns from json-api-builder-input.");
     process.exit(0);
 }
 
@@ -59,6 +72,16 @@ try {
 const pause = rawArgs.includes("--pause");
 const dryRun = rawArgs.includes("--dry-run");
 const asJson = rawArgs.includes("--json");
+
+if (!asJson) {
+    const schemaExists = fs.existsSync(path.resolve(target, "schema.json"));
+    console.log(
+        schemaExists
+            ? "schema   ./schema.json found -> step 5 (public) will build static table.simple + public/show/columns.json"
+            : "schema   no ./schema.json found -> step 5 (public) will use default columns from json-api-builder-input"
+    );
+    console.log("");
+}
 
 const report = await runPipeline({
     cwd: target,
