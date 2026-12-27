@@ -3,67 +3,136 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>json-api-builder-run | Step-by-Step Builder Runner</title>
+  <title>json-api-builder-run | The Full Step-by-Step Story</title>
   <style>
-    :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0f52ba; --wash:#f8fafc; }
+    :root { --ink:#0f172a; --body:#334155; --muted:#475569; --line:#e2e8f0; --accent:#0f52ba; --accent-soft:#eef4ff; --wash:#f8fafc; --ok:#047857; --ok-soft:#ecfdf5; }
     * { box-sizing:border-box; }
     body { margin:0; font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--wash); }
     header { padding:14px max(24px,calc((100% - 960px)/2)); background:#fff; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
-    .brand { font-weight:800; color:var(--accent); text-decoration:none; }
+    .brand { font-weight:800; color:var(--accent); text-decoration:none; letter-spacing:-0.01em; }
     nav { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; }
-    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
-    main { max-width:900px; margin:36px auto; padding:0 24px 64px; }
-    h1 { font-size:clamp(26px,4vw,38px); line-height:1.15; margin:0 0 10px; }
-    h2 { font-size:21px; margin:32px 0 10px; }
-    p { color:#334155; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover, a:focus-visible { text-decoration:underline; }
+    main { max-width:920px; margin:36px auto; padding:0 24px 64px; }
+    .eyebrow { display:inline-block; background:var(--accent-soft); color:var(--accent); border:1px solid #bfdbfe; border-radius:999px; padding:3px 12px; font-size:12.5px; font-weight:700; margin-bottom:14px; }
+    h1 { font-size:clamp(28px,4.2vw,42px); line-height:1.15; letter-spacing:-0.025em; margin:0 0 12px; }
+    h2 { font-size:22px; margin:38px 0 12px; letter-spacing:-0.01em; }
+    p, li { color:var(--body); }
+    .lead { font-size:18px; color:var(--muted); max-width:740px; }
+    .callout { background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:16px 20px; margin:20px 0; }
+    .callout.green { border-left-color:var(--ok); background:var(--ok-soft); }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:18px 0; }
     .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
     .card h3 { margin:0 0 6px; font-size:15.5px; color:var(--accent); }
     .card p { margin:0; font-size:13.5px; color:var(--muted); }
-    pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font-size:13.5px; }
-    code { background:#e2e8f0; padding:2px 5px; border-radius:4px; font-size:0.9em; }
+    pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font-size:13.5px; line-height:1.55; }
+    code { background:#e2e8f0; padding:2px 5px; border-radius:4px; font-size:0.89em; color:#0f172a; }
     pre code { background:none; padding:0; color:inherit; }
-    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); margin:16px 0; font-size:14px; }
-    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
-    th { background:#f1f5f9; }
-    footer { max-width:900px; margin:0 auto; padding:18px 24px 40px; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); }
+    .table-wrap { overflow-x:auto; margin:16px 0; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { background:#f1f5f9; color:var(--ink); font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .story-list { padding-left:20px; }
+    .story-list li { margin-bottom:10px; }
+    footer { max-width:920px; margin:0 auto; padding:18px 24px 40px; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
   </style>
 </head>
 <body>
   <header>
     <a class="brand" href="./index.html">json-api-builder-run</a>
-    <nav>
+    <nav aria-label="Primary">
       <a href="https://www.npmjs.com/package/json-api-builder-run" target="_blank" rel="noopener noreferrer">npm ↗</a>
       <a href="https://github.com/keshavsoft/json-api-builder-run" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href="https://keshavsoft.github.io/json-api-builder-input/" target="_blank" rel="noopener noreferrer">input ↗</a>
       <a href="https://keshavsoft.github.io/js-hook-file/" target="_blank" rel="noopener noreferrer">js-hook-file ↗</a>
+      <a href="https://keshavsoft.github.io/json-api-builder-templates-public/" target="_blank" rel="noopener noreferrer">public ↗</a>
+      <a href="https://keshavsoft.github.io/json-renderers-run-instructions/" target="_blank" rel="noopener noreferrer">run-instructions ↗</a>
     </nav>
   </header>
+
   <main>
+    <span class="eyebrow">Zero Dependencies &bull; Pure JSON Pipeline &bull; v1.0.0</span>
     <h1>One command to run every step in order.</h1>
-    <p>Zero dependencies, zero commands to memorize. Edit <code>src/v1/steps.json</code> to control the exact sequence.</p>
+    <p class="lead">Building a Hono API and browser UI from small, single-purpose KeshavSoft packages used to mean memorizing six CLI commands in exact order. <code>json-api-builder-run</code> runs them all cleanly from one declarative <code>src/v1/steps.json</code> — without hiding how any piece works.</p>
+
     <pre><code>npx json-api-builder-run --target my-api
-npx json-api-builder-run --target my-api --pause
-npx json-api-builder-run --dry-run</code></pre>
-    <h2>Configured steps</h2>
-    <table>
-      <thead><tr><th>#</th><th>ID</th><th>Command</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td><code>init</code></td><td><code>npx --yes json-api-builder-init</code></td></tr>
-        <tr><td>2</td><td><code>crud</code></td><td><code>npx --yes json-api-builder-templates-app-crud</code></td></tr>
-        <tr><td>3</td><td><code>hook-read</code></td><td><code>npx --yes js-hook-file read app</code></td></tr>
-        <tr><td>4</td><td><code>hook-create-redirect</code></td><td><code>npx --yes js-hook-file createAndRedirect app</code></td></tr>
-        <tr><td>5</td><td><code>public</code></td><td><code>npx --yes json-api-builder-templates-public</code></td></tr>
-        <tr><td>6</td><td><code>install</code></td><td><code>npm install</code></td></tr>
-      </tbody>
-    </table>
-    <h2>3-stage architecture (<code>src/v1/</code>)</h2>
-    <div class="grid">
-      <div class="card"><h3>1. loadSteps</h3><p>Reads <code>steps.json</code> and applies <code>--from</code> / <code>--only</code> filters.</p></div>
-      <div class="card"><h3>2. runStep</h3><p>Runs each command via <code>spawnSync</code> inside <code>cwd</code>, stopping on failure.</p></div>
-      <div class="card"><h3>3. pausePrompt</h3><p>Waits for Enter between steps when <code>--pause</code> is enabled on a TTY.</p></div>
-    </div>
+npx json-api-builder-run --target my-api --pause   # press Enter between steps
+npx json-api-builder-run --dry-run                 # preview without touching disk</code></pre>
+
+    <section aria-labelledby="story-heading">
+      <h2 id="story-heading">The Story Behind This Runner</h2>
+      <div class="callout">
+        <strong>Pure orchestrator, zero magic:</strong> this package holds <em>no</em> templates, <em>no</em> AST transforms, and <em>no</em> HTML generators. Every step stays its own independent npm CLI, so you can run the whole chain here or invoke any piece alone.
+      </div>
+      <ol class="story-list">
+        <li><strong>Start with an empty folder (and optional <code>schema.json</code>):</strong> You do not need any flags. Drop a plain JSON array of columns as <code>./schema.json</code> if you want custom table columns, or leave the folder completely empty to use the defaults from <code>json-api-builder-input</code>.</li>
+        <li><strong>Scaffold and wire the backend cleanly:</strong> Steps 1–4 create the Hono starter app (no hardcoded <code>public/</code>), place the CRUD handlers, and AST-wire <code>read</code> and <code>createAndRedirect</code> directly into <code>app.js</code> using <code>js-hook-file</code>.</li>
+        <li><strong>Build static HTML shell + empty <code>&lt;tbody&gt;</code>:</strong> Step 5 calls <code>json-api-builder-templates-public</code>, which reads <code>./schema.json</code> (when present), writes <code>public/show/columns.json</code>, and runs <code>json-renderers-run-instructions</code> (<code>table.simple</code> with <code>data: []</code>) to bake <code>&lt;colgroup&gt;</code>, <code>&lt;thead&gt;</code>, and an empty <code>&lt;tbody id="table-body-id"&gt;</code> into <code>public/show/index.html</code>.</li>
+        <li><strong>Fill only rows at runtime:</strong> When opened in a browser, <code>public/show/index.js</code> fetches <code>/read</code> and <code>./columns.json</code>, calls <code>table.bodyOnlyNoBase</code> (<code>run-instructions</code> v25), and mounts <code>&lt;tr&gt;</code> rows straight into <code>#table-body-id</code> using <code>json-to-dom</code> v42.</li>
+        <li><strong>Install and run:</strong> Step 6 runs <code>npm install</code> inside the target folder and stops cleanly on the first error so you can inspect and recover with <code>--from</code> or <code>--only</code>.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="schema-heading">
+      <h2 id="schema-heading">Optional <code>./schema.json</code> (Zero Flags)</h2>
+      <p>Same plain-array format used across the renderer ecosystem (<code>columnName</code> required):</p>
+      <pre><code>[
+  { "columnName": "date", "label": "Date", "type": "date", "width": "140px", "required": true },
+  { "columnName": "patientName", "label": "Patient Name", "type": "text", "width": "260px", "required": true },
+  { "columnName": "mobile", "label": "Mobile", "type": "tel", "width": "160px" }
+]</code></pre>
+      <div class="callout green">
+        <strong>One file drives both build time and runtime:</strong> <code>./schema.json</code> is copied directly to <code>public/show/columns.json</code> and feeds <code>table.simple</code> at scaffold time so the static table headers match the runtime rows.
+      </div>
+    </section>
+
+    <section aria-labelledby="steps-heading">
+      <h2 id="steps-heading">Configured Steps (<code>src/v1/steps.json</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>ID</th><th>Command</th><th>What It Produces</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>init</code></td><td><code>npx --yes json-api-builder-init</code></td><td>Starter <code>package.json</code>, <code>.env</code>, <code>.env.local</code>, <code>README.md</code>, <code>app.js</code>, <code>data/</code>, <code>dataStore/</code></td></tr>
+            <tr><td>2</td><td><code>crud</code></td><td><code>npx --yes json-api-builder-templates-app-crud</code></td><td><code>create.js</code>, <code>read.js</code>, <code>update.js</code>, <code>delete.js</code>, <code>createAndRedirect.js</code></td></tr>
+            <tr><td>3</td><td><code>hook-read</code></td><td><code>npx --yes js-hook-file read app</code></td><td>AST-wires <code>import read</code> + <code>app.get("/read", read)</code> into <code>app.js</code></td></tr>
+            <tr><td>4</td><td><code>hook-create-redirect</code></td><td><code>npx --yes js-hook-file createAndRedirect app</code></td><td>AST-wires <code>import createAndRedirect</code> + <code>app.post("/createAndRedirect", createAndRedirect)</code> into <code>app.js</code></td></tr>
+            <tr><td>5</td><td><code>public</code></td><td><code>npx --yes json-api-builder-templates-public</code></td><td><code>public/create.html</code> + <code>public/show/{index.html, index.js, columns.json}</code></td></tr>
+            <tr><td>6</td><td><code>install</code></td><td><code>npm install</code></td><td>Installs runtime dependencies for the generated app</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="arch-heading">
+      <h2 id="arch-heading">3-Stage Architecture (<code>src/v1/</code>)</h2>
+      <div class="grid">
+        <div class="card"><h3>1. loadSteps</h3><p>Reads <code>steps.json</code> and applies <code>--from</code> / <code>--only</code> filters with clear error messages.</p></div>
+        <div class="card"><h3>2. runStep</h3><p>Executes each command via <code>spawnSync</code> inside <code>cwd</code> (or simulates in <code>--dry-run</code>), stopping on first failure.</p></div>
+        <div class="card"><h3>3. pausePrompt</h3><p>Waits for Enter between steps when <code>--pause</code> is enabled on an interactive TTY.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="eco-heading">
+      <h2 id="eco-heading">Connected Ecosystem</h2>
+      <div class="grid">
+        <a class="card" href="https://www.npmjs.com/package/json-api-builder-input" target="_blank" rel="noopener noreferrer"><h3>json-api-builder-input</h3><p>Pure JSON templates, AST snippets, starter files, and <code>public/</code> specs (<code>v21+</code>).</p></a>
+        <a class="card" href="https://www.npmjs.com/package/json-api-builder-init" target="_blank" rel="noopener noreferrer"><h3>json-api-builder-init</h3><p>Backend boilerplate starter without hardcoded <code>public/</code> (<code>1.3.2+</code>).</p></a>
+        <a class="card" href="https://www.npmjs.com/package/json-api-builder-templates-app-crud" target="_blank" rel="noopener noreferrer"><h3>templates-app-crud</h3><p>Places CRUD handlers from <code>input</code> (<code>1.3.3+</code>).</p></a>
+        <a class="card" href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer"><h3>js-hook-file</h3><p>Pure AST wiring between <code>raka</code> and <code>poka</code> files (<code>1.7.3+</code>).</p></a>
+        <a class="card" href="https://www.npmjs.com/package/json-api-builder-templates-public" target="_blank" rel="noopener noreferrer"><h3>templates-public</h3><p>Zero-flag <code>./schema.json</code> → static <code>table.simple</code> + compiled <code>public/</code> (<code>1.3.1+</code>).</p></a>
+        <a class="card" href="https://www.npmjs.com/package/json-renderers-run-instructions" target="_blank" rel="noopener noreferrer"><h3>run-instructions</h3><p>Builds <code>table.simple</code> (empty <code>&lt;tbody&gt;</code>) and runtime <code>table.bodyOnlyNoBase</code> rows (<code>1.25.1+</code>).</p></a>
+      </div>
+    </section>
   </main>
-  <footer>MIT © KeshavSoft · <a href="https://www.npmjs.com/package/json-api-builder-run" target="_blank" rel="noopener noreferrer">npm</a> · <a href="https://github.com/keshavsoft/json-api-builder-run" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+
+  <footer>
+    <span>MIT © KeshavSoft</span>
+    <span>
+      <a href="https://www.npmjs.com/package/json-api-builder-run" target="_blank" rel="noopener noreferrer">npm</a> ·
+      <a href="https://github.com/keshavsoft/json-api-builder-run" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+      <a href="https://www.npmjs.com/package/@keshavsoft/json-to-dom" target="_blank" rel="noopener noreferrer">@keshavsoft/json-to-dom</a>
+    </span>
+  </footer>
 </body>
 </html>
