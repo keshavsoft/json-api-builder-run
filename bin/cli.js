@@ -38,7 +38,7 @@ if (isHelp || isList) {
         console.log("  json-api-builder-run --json                 # print JSON summary");
         console.log("");
     }
-    console.log("Steps (from src/v1/steps.json):");
+    console.log("Steps (from src/v2/steps.json):");
     steps.forEach((step, i) => {
         const cmd = [step.command, ...(step.args ?? [])].join(" ");
         console.log(`  ${i + 1}. ${step.id.padEnd(width)}  ${cmd}`);
@@ -51,7 +51,7 @@ if (isHelp || isList) {
     console.log('      { "columnName": "patientName", "label": "Patient Name", "type": "text", "width": "260px", "required": true }');
     console.log("    ]");
     console.log('  Required per entry: non-empty "columnName" string.');
-    console.log("  If present -> step 5 (public) copies it to public/show/columns.json and builds");
+    console.log("  If present -> step 4 (public) copies it to public/show/columns.json and builds");
     console.log('                static table.simple headers + empty <tbody id="table-body-id">.');
     console.log("  If absent  -> falls back to default columns from json-api-builder-input.");
     process.exit(0);
@@ -77,8 +77,8 @@ if (!asJson) {
     const schemaExists = fs.existsSync(path.resolve(target, "schema.json"));
     console.log(
         schemaExists
-            ? "schema   ./schema.json found -> step 5 (public) will build static table.simple + public/show/columns.json"
-            : "schema   no ./schema.json found -> step 5 (public) will use default columns from json-api-builder-input"
+            ? "schema   ./schema.json found -> step 4 (public) will build static table.simple + public/show/columns.json"
+            : "schema   no ./schema.json found -> step 4 (public) will use default columns from json-api-builder-input"
     );
     console.log("");
 }

@@ -1,0 +1,44 @@
+import { spawnSync } from "node:child_process";
+
+function formatCommand(step) {
+    return [step.command, ...(step.args ?? [])].join(" ");
+}
+
+/**
+ * Stage 2: runStep
+ * Executes one step synchronously inside cwd (inheriting stdio),
+ * or simulates execution cleanly when dryRun is true.
+ */
+export function runStep(step, { cwd, dryRun = false, stdio = "inherit" } = {}) {
+    const display = formatCommand(step);
+
+    if (dryRun) {
+        return {
+            id: step.id,
+            label: step.label,
+            command: display,
+            ok: true,
+            status: 0,
+            dryRun: true,
+            durationMs: 0
+        };
+    }
+
+    const start = Date.now();
+    const result = process.platform === "win32"
+        ? spawnSync(display, { cwd, stdio, shell: true })
+        : spawnSync(step.command, step.args ?? [], { cwd, stdio, shell: false });
+    const durationMs = Date.now() - start;
+
+    const ok = !result.error && result.status === 0;
+    return {
+        id: step.id,
+        label: step.label,
+        command: display,
+        ok,
+        status: result.status ?? 1,
+        dryRun: false,
+        durationMs,
+        ...(result.error ? { error: result.error.message } : {})
+    };
+}
