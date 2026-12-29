@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { runPipeline, loadSteps } from "../src/index.js";
+import { runPipeline, loadSteps, getAvailableRuntimes } from "../src/index.js";
 
 const rawArgs = process.argv.slice(2);
 
@@ -15,58 +15,85 @@ function readFlagValue(flag) {
     return val;
 }
 
-const HELP_ARGS = new Set(["help", "-help", "--help", "h", "-h", "--h"]);
-const isHelp = rawArgs.some((arg) => HELP_ARGS.has(arg.toLowerCase()));
-const isList = rawArgs[0]?.toLowerCase() === "list";
-
-if (isHelp || isList) {
-    const { steps } = loadSteps();
-    const width = steps.reduce((max, s) => Math.max(max, s.id.length), 0);
-
-    console.log("json-api-builder-run");
-    console.log("Run the full KeshavSoft JSON API Builder workflow step-by-step from steps.json.");
-    console.log("");
-    if (isHelp) {
-        console.log("Usage:");
-        console.log("  json-api-builder-run                        # run all steps in cwd");
-        console.log("  json-api-builder-run --target my-api        # create/use my-api/ folder");
-        console.log("  json-api-builder-run --pause                # wait for Enter between steps");
-        console.log("  json-api-builder-run --dry-run              # preview commands without running");
-        console.log("  json-api-builder-run --from <id>            # start from step <id>");
-        console.log("  json-api-builder-run --only <id>            # run only step <id>");
-        console.log("  json-api-builder-run list                   # list configured steps");
-        console.log("  json-api-builder-run --json                 # print JSON summary");
-        console.log("");
+function detectSchemaBanner(target) {
+    const schemasDir = path.resolve(target, "schemas");
+    if (fs.existsSync(schemasDir) && fs.statSync(schemasDir).isDirectory()) {
+        const tables = fs
+            .readdirSync(schemasDir, { withFileTypes: true })
+            .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+            .map((entry) => path.basename(entry.name, ".json"))
+            .sort((a, b) => a.localeCompare(b));
+        if (tables.length > 0) {
+            return `schemas  ./schemas/ (${tables.join(", ")}) -> per-table CRUD, data/, hooks, and public/ UI`;
+        }
     }
-    console.log("Steps (from src/v2/steps.json):");
-    steps.forEach((step, i) => {
-        const cmd = [step.command, ...(step.args ?? [])].join(" ");
-        console.log(`  ${i + 1}. ${step.id.padEnd(width)}  ${cmd}`);
-    });
-    console.log("");
-    console.log("Optional schema.json (zero flags):");
-    console.log("  Place ./schema.json in the target folder before running:");
-    console.log("    [");
-    console.log('      { "columnName": "date", "label": "Date", "type": "date", "width": "140px", "required": true },');
-    console.log('      { "columnName": "patientName", "label": "Patient Name", "type": "text", "width": "260px", "required": true }');
-    console.log("    ]");
-    console.log('  Required per entry: non-empty "columnName" string.');
-    console.log("  If present -> step 4 (public) copies it to public/show/columns.json and builds");
-    console.log('                static table.simple headers + empty <tbody id="table-body-id">.');
-    console.log("  If absent  -> falls back to default columns from json-api-builder-input.");
-    process.exit(0);
+
+    if (fs.existsSync(path.resolve(target, "schema.json"))) {
+        return "schema   ./schema.json found -> public/ will build static table.simple + public/show/columns.json";
+    }
+
+    return "schema   no ./schemas/*.json or ./schema.json found -> using default columns from json-api-builder-input";
 }
 
 let target = process.cwd();
 let from = null;
 let only = null;
+let stepsFile = null;
+let runtime = "hono";
 try {
     target = readFlagValue("--target") ?? process.cwd();
     from = readFlagValue("--from");
     only = readFlagValue("--only");
+    stepsFile = readFlagValue("--steps");
+    runtime = readFlagValue("--runtime") ?? (rawArgs.includes("--node") ? "node" : "hono");
 } catch (err) {
     console.error(err.message);
     process.exit(1);
+}
+
+const HELP_ARGS = new Set(["help", "-help", "--help", "h", "-h", "--h"]);
+const isHelp = rawArgs.some((arg) => HELP_ARGS.has(arg.toLowerCase()));
+const isList = rawArgs[0]?.toLowerCase() === "list";
+
+if (isHelp || isList) {
+    const loaded = loadSteps({ runtime, stepsFile });
+    if (!loaded.ok) {
+        console.error(loaded.error);
+        process.exit(1);
+    }
+
+    const width = loaded.steps.reduce((max, s) => Math.max(max, s.id.length), 0);
+    const runtimes = getAvailableRuntimes();
+
+    console.log("json-api-builder-run");
+    console.log("Run the KeshavSoft JSON API Builder workflow from json-api-builder-input steps (or --steps <file>).");
+    console.log("");
+    if (isHelp) {
+        console.log("Usage:");
+        console.log("  json-api-builder-run                                 # default runtime (hono) in cwd");
+        console.log("  json-api-builder-run --runtime node                  # run node steps from input");
+        console.log("  json-api-builder-run --node                          # shorthand for --runtime node");
+        console.log("  json-api-builder-run --steps ./my-steps.json         # run custom external steps file");
+        console.log("  json-api-builder-run --target my-api --runtime node  # create/use my-api/");
+        console.log("  json-api-builder-run --pause                         # wait for Enter between steps");
+        console.log("  json-api-builder-run --dry-run                       # preview commands without running");
+        console.log("  json-api-builder-run --from <id>                     # start from step <id>");
+        console.log("  json-api-builder-run --only <id>                     # run only step <id>");
+        console.log("  json-api-builder-run list [--runtime node]           # list configured steps");
+        console.log("  json-api-builder-run --json                          # print JSON summary");
+        console.log("");
+    }
+    console.log(`Available runtimes: ${runtimes.join(", ")}`);
+    console.log(`Steps source: ${loaded.source}`);
+    loaded.steps.forEach((step, i) => {
+        const cmd = [step.command, ...(step.args ?? [])].join(" ");
+        console.log(`  ${i + 1}. ${step.id.padEnd(width)}  ${cmd}`);
+    });
+    console.log("");
+    console.log("Schema discovery (zero flags):");
+    console.log("  - ./schemas/<table>.json  -> per-table CRUD, data/<table>.json, routes, and public/<table>/");
+    console.log("  - ./schema.json           -> single-table public/show/columns.json");
+    process.exit(0);
 }
 
 const pause = rawArgs.includes("--pause");
@@ -74,17 +101,14 @@ const dryRun = rawArgs.includes("--dry-run");
 const asJson = rawArgs.includes("--json");
 
 if (!asJson) {
-    const schemaExists = fs.existsSync(path.resolve(target, "schema.json"));
-    console.log(
-        schemaExists
-            ? "schema   ./schema.json found -> step 4 (public) will build static table.simple + public/show/columns.json"
-            : "schema   no ./schema.json found -> step 4 (public) will use default columns from json-api-builder-input"
-    );
-    console.log("");
+    console.log(`runtime  ${stepsFile ? `custom (${stepsFile})` : runtime}`);
+    console.log(detectSchemaBanner(target));
 }
 
 const report = await runPipeline({
     cwd: target,
+    runtime,
+    stepsFile,
     from,
     only,
     pause,
