@@ -52,13 +52,13 @@
   </header>
 
   <main>
-    <span class="eyebrow">Zero Dependencies &bull; Pure JSON Pipeline &bull; v1.0.0</span>
+    <span class="eyebrow">External Input Steps &bull; Hono &amp; node:http &bull; v3 (1.3.1)</span>
     <h1>One command to run every step in order.</h1>
-    <p class="lead">Building a Hono API and browser UI from small, single-purpose KeshavSoft packages used to mean memorizing six CLI commands in exact order. <code>json-api-builder-run</code> runs them all cleanly from one declarative <code>src/v1/steps.json</code> — without hiding how any piece works.</p>
+    <p class="lead"><code>json-api-builder-run</code> reads declarative step lists from <code>json-api-builder-input</code> (<code>steps[runtime]</code>) or any custom <code>--steps &lt;file.json&gt;</code> and runs each CLI cleanly inside your target folder — supporting both <code>hono</code> and zero-dependency <code>node:http</code>.</p>
 
-    <pre><code>npx json-api-builder-run --target my-api
-npx json-api-builder-run --target my-api --pause   # press Enter between steps
-npx json-api-builder-run --dry-run                 # preview without touching disk</code></pre>
+    <pre><code>npx json-api-builder-run --target my-hono-api
+npx json-api-builder-run --target my-node-api --node
+npx json-api-builder-run --steps ./my-steps.json --dry-run</code></pre>
 
     <section aria-labelledby="story-heading">
       <h2 id="story-heading">The Story Behind This Runner</h2>
